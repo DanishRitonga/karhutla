@@ -63,7 +63,6 @@ rsync -a --delete \
     --exclude '.git/' \
     --exclude '__pycache__/' \
     --exclude '.cache/' \
-    --exclude 'rag/index/rag_index.json' \
     --exclude 'rag/output/' \
     "${BACKEND_DIR}/" "${TMP_DIR}/space/"
 
