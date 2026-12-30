@@ -275,7 +275,7 @@ uv run --python 3.12 uvicorn main:app --port 8000
 
 Env opsional (`backend/.env`, lihat `.env.example`):
 `HF_MODEL_REPO=danishritonga/karhutla`, `HF_DATASET_REPO=danishritonga/karhutla`,
-`OPENAI_API_KEY=...` (untuk mode LLM), `ADMIN_API_KEY=...`, `ALLOWED_ORIGINS=...`.
+`GEMINI_API_KEY=...` (untuk mode LLM), `ADMIN_API_KEY=...`, `ALLOWED_ORIGINS=...`.
 
 Endpoint utama: `/api/health`, `/api/grid`, `/api/predictions?day=N`,
 `/api/region-summary?day=N`, `/api/explainability/{cell_idx}?day=N`,

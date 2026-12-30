@@ -37,12 +37,22 @@ USE_REAL_MODEL = bool(HF_MODEL_REPO)
 
 # ── LLM / RAG (opsional) untuk AI Weekly Insight & Ask AI ───────────────
 # Kosong = pakai ringkasan berbasis template (tetap akurat, deterministik,
-# tanpa perlu API key). Isi OPENAI_API_KEY untuk ringkasan/jawaban dalam
-# bahasa natural yang dihasilkan OpenAI, dengan fallback otomatis ke template
+# tanpa perlu API key). Isi GEMINI_API_KEY untuk ringkasan/jawaban dalam
+# bahasa natural yang dihasilkan Gemini, dengan fallback otomatis ke template
 # kalau panggilan API gagal (rate limit, network, dst).
-OPENAI_API_KEY = os.getenv("OPENAI_API_KEY", "")
-OPENAI_BASE_URL = os.getenv("OPENAI_BASE_URL", "https://api.openai.com/v1")
-USE_LLM_SUMMARY = bool(OPENAI_API_KEY)
+GEMINI_API_KEY = os.getenv("GEMINI_API_KEY", "")
+GEMINI_BASE_URL = os.getenv(
+    "GEMINI_BASE_URL", "https://generativelanguage.googleapis.com/v1beta"
+)
+GEMINI_CHAT_MODEL = os.getenv("GEMINI_CHAT_MODEL", "gemini-4-carbon")
+GEMINI_THINKING_LEVEL = os.getenv("GEMINI_THINKING_LEVEL", "low")
+USE_LLM_SUMMARY = bool(GEMINI_API_KEY)
+
+# ── Embedding lokal (fastembed) untuk RAG ────────────────────────────────
+# Tidak butuh API key / kuota; model diunduh sekali ke cache.
+EMBEDDING_MODEL = os.getenv("EMBEDDING_MODEL", "intfloat/multilingual-e5-small")
+EMBEDDING_DIM = int(os.getenv("EMBEDDING_DIM", "384"))
+FASTEMBED_CACHE_DIR = os.getenv("FASTEMBED_CACHE_DIR", "")
 
 # Kalau diset, endpoint admin butuh header X-Admin-Key yang cocok.
 # Kosong = endpoint tetap terbuka (nyaman untuk demo/dev), TAPI harus diisi

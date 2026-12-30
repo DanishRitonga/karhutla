@@ -7,8 +7,8 @@ echo "==> prepare.sh: menyiapkan artefak prakiraan..."
 /app/prepare.sh
 
 if [ ! -f "rag/index/rag_index.json" ]; then
-  echo "==> Building RAG index before start..."
-  python -m rag.main build
+  echo "==> Building RAG index before start (local fastembed)..."
+  python -m rag.main build || echo "WARN: RAG index build failed; starting without regulation context."
 else
   echo "==> RAG index already exists, skipping build."
 fi

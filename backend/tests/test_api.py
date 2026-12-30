@@ -140,7 +140,7 @@ def test_weekly_insight():
     body = r.json()
     assert body["day_range"] == "1-7"
     assert len(body["summary"]) > 0
-    assert body["source"] == "template"  # tanpa OPENAI_API_KEY di env test
+    assert body["source"] == "template"  # tanpa GEMINI_API_KEY di env test
 
 
 def test_region_summary_ai_summary_matches_weekly_insight_source():

@@ -27,7 +27,8 @@ if str(_BACKEND_ROOT) not in sys.path:
     sys.path.insert(0, str(_BACKEND_ROOT))
 
 if TYPE_CHECKING:
-    from rag.openai_client import OpenAIClient
+    from rag.embeddings import LocalEmbedder
+    from rag.gemini_client import GeminiClient
 
 
 _RAG_CONTEXT_DIR = _BACKEND_ROOT / "rag" / "context"
@@ -166,12 +167,28 @@ def _find_cell(cell_idx: str) -> dict | None:
     return None
 
 
-def _build_openai_client() -> "OpenAIClient":
-    from rag.openai_client import OpenAIClient
+def _build_gemini_client() -> "GeminiClient":
+    from rag.gemini_client import GeminiClient
 
-    if not config.OPENAI_API_KEY:
-        raise RuntimeError("OPENAI_API_KEY belum diisi")
-    return OpenAIClient(api_key=config.OPENAI_API_KEY, base_url=config.OPENAI_BASE_URL)
+    if not config.GEMINI_API_KEY:
+        raise RuntimeError("GEMINI_API_KEY belum diisi")
+    return GeminiClient(api_key=config.GEMINI_API_KEY, base_url=config.GEMINI_BASE_URL)
+
+
+_EMBEDDER: "LocalEmbedder | None" = None
+
+
+def _build_embedder() -> "LocalEmbedder":
+    global _EMBEDDER
+    if _EMBEDDER is None:
+        from rag.embeddings import LocalEmbedder
+
+        _EMBEDDER = LocalEmbedder(
+            model_name=config.EMBEDDING_MODEL,
+            embedding_dim=config.EMBEDDING_DIM,
+            cache_dir=config.FASTEMBED_CACHE_DIR or None,
+        )
+    return _EMBEDDER
 
 
 _RAG_MISSING_WARNED = False
@@ -207,12 +224,14 @@ def build_rag_index_now() -> None:
     """Bangun index RAG. Dipanggil dari script atau startup, bukan dari request."""
     from rag.rag_engine import build_index
 
-    client = _build_openai_client()
+    embedder = _build_embedder()
     logger.info("membangun index RAG dari %s ...", _RAG_CONTEXT_DIR)
     build_index(
-        client=client,
+        embedder=embedder,
         context_dir=_RAG_CONTEXT_DIR,
         index_file=_RAG_INDEX_FILE,
+        embedding_model=config.EMBEDDING_MODEL,
+        embedding_dim=config.EMBEDDING_DIM,
     )
     logger.info("index RAG selesai: %s", _RAG_INDEX_FILE)
 
@@ -220,7 +239,6 @@ def build_rag_index_now() -> None:
 def _retrieve_regulation_context(
     question: str,
     stats: dict,
-    client: "OpenAIClient",
     top_k: int = 3,
 ) -> str:
     """
@@ -240,10 +258,10 @@ def _retrieve_regulation_context(
         )
         retrieved = retrieve_relevant_chunks(
             question=rag_query,
-            client=client,
+            embedder=_build_embedder(),
             index_file=_RAG_INDEX_FILE,
             top_k=top_k,
-            embedding_model="text-embedding-3-small",
+            embedding_model=config.EMBEDDING_MODEL,
         )
         if not retrieved:
             return ""
@@ -259,7 +277,7 @@ def _retrieve_regulation_context(
 
 
 def _call_llm(system_context: str, instruction: str) -> str:
-    client = _build_openai_client()
+    client = _build_gemini_client()
     answer = client.chat_completion(
         messages=[
             {
@@ -276,14 +294,15 @@ def _call_llm(system_context: str, instruction: str) -> str:
                 "content": f"{system_context}\n\nInstruksi: {instruction}",
             },
         ],
-        model="gpt-4.1-mini",
+        model=config.GEMINI_CHAT_MODEL,
         temperature=0.1,
+        thinking_level=config.GEMINI_THINKING_LEVEL,
     )
     return answer.strip()
 
 
 def _call_rag_answer(question: str, stats: dict, cell: dict | None = None) -> tuple[str, str]:
-    client = _build_openai_client()
+    client = _build_gemini_client()
     data_context = _build_context(stats, cell)
 
     from app.weather import build_weather_context
@@ -293,7 +312,6 @@ def _call_rag_answer(question: str, stats: dict, cell: dict | None = None) -> tu
     regulation_context = _retrieve_regulation_context(
         question=question,
         stats=stats,
-        client=client,
         top_k=3,
     )
 
