@@ -7,7 +7,7 @@ from urllib import error, request
 
 
 DEFAULT_BASE_URL = "https://generativelanguage.googleapis.com/v1beta"
-DEFAULT_CHAT_MODEL = "gemini-4-carbon"
+DEFAULT_CHAT_MODEL = "gemini-3.1-flash-lite"
 
 
 @dataclass

@@ -67,8 +67,9 @@ Frontend tidak pernah menghitung ringkasan sendiri, cuma menampilkan field
 - **Tanpa `GEMINI_API_KEY`** (default): teks disusun dari template yang
   dibangun dari angka region-summary asli — deterministik, selalu akurat
   terhadap data, tidak butuh network/API key.
-- **Dengan `GEMINI_API_KEY`**: teks natural dari Gemini (`gemini-4-carbon`,
-  thinking level `low`); retrieval RAG dokumen di `./rag/context` memakai
+- **Dengan `GEMINI_API_KEY`**: teks natural dari Gemini
+  (`gemini-3.1-flash-lite`, thinking level `low`); retrieval RAG dokumen di
+  `./rag/context` memakai
   embedding lokal `fastembed` + `intfloat/multilingual-e5-small` (tanpa
   kuota/API key).
   Kalau panggilan API gagal (rate limit, network), otomatis fallback ke

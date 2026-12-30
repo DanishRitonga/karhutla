@@ -5,7 +5,7 @@ Implementasi ini membuat pipeline RAG sederhana:
 - chunking teks
 - embedding lokal via `fastembed` (`intfloat/multilingual-e5-small`)
 - retrieval top-k dengan cosine similarity
-- jawaban akhir menggunakan model chat Gemini (`gemini-4-carbon`, thinking level `low`)
+- jawaban akhir menggunakan model chat Gemini (`gemini-3.1-flash-lite`, thinking level `low`)
 
 ## Prasyarat
 
@@ -59,7 +59,7 @@ python -m rag.main batch --input-file rag/questions.csv --output-file rag/output
 - `--index-file`: lokasi file index JSON (default: `rag/index/rag_index.json`)
 - `--embedding-model`: default `intfloat/multilingual-e5-small`
 - `--embedding-dim`: dimensi embedding (default 384)
-- `--generation-model`: default `gemini-4-carbon`
+- `--generation-model`: default `gemini-3.1-flash-lite`
 - `--thinking-level`: level thinking Gemini (default `low`)
 - `--top-k`: jumlah chunk yang diambil (default 5)
 - `--rebuild`: paksa build index ulang saat `ask`
