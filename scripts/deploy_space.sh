@@ -63,9 +63,14 @@ rsync -a --delete \
     --exclude '.git/' \
     --exclude '__pycache__/' \
     --exclude '.cache/' \
-    --exclude 'rag/index/rag_index.json' \
     --exclude 'rag/output/' \
     "${BACKEND_DIR}/" "${TMP_DIR}/space/"
+
+if [ -f "${TMP_DIR}/space/rag/index/rag_index.json" ]; then
+    # Index is ~68 MB; HF rejects non-LFS blobs above 10 MB.
+    git -C "${TMP_DIR}/space" lfs track 'rag/index/rag_index.json' >/dev/null
+    git -C "${TMP_DIR}/space" add --renormalize rag/index
+fi
 
 if compgen -G "${TMP_DIR}/space/rag/context/*.pdf" >/dev/null; then
     # Re-apply clean filter so legacy non-LFS tracked PDFs become LFS pointers.
