@@ -1,13 +1,17 @@
 from __future__ import annotations
 
 import json
+import logging
+import time
 from dataclasses import dataclass
 from typing import Any
 from urllib import error, request
 
 
+logger = logging.getLogger("karhutla.gemini")
+
 DEFAULT_BASE_URL = "https://generativelanguage.googleapis.com/v1beta"
-DEFAULT_CHAT_MODEL = "gemini-3.1-flash-lite"
+DEFAULT_CHAT_MODEL = "gemini-3-flash-preview"
 
 
 @dataclass
@@ -42,6 +46,8 @@ class GeminiClient:
             ) from exc
         except error.URLError as exc:
             raise RuntimeError(f"Failed to connect to Gemini API: {exc.reason}") from exc
+        except TimeoutError as exc:
+            raise RuntimeError("Gemini API request timed out") from exc
 
     def chat_completion(
         self,
@@ -77,7 +83,21 @@ class GeminiClient:
         payload["generationConfig"] = generation_config
 
         model_path = model if model.startswith("models/") else f"models/{model}"
-        data = self._post(f"{model_path}:generateContent", payload)
+        for attempt in range(2):
+            try:
+                data = self._post(f"{model_path}:generateContent", payload)
+                break
+            except RuntimeError as exc:
+                message = str(exc)
+                transient = any(
+                    f"Gemini API error ({code})" in message
+                    for code in ("500", "502", "503", "504")
+                ) or "Failed to connect to Gemini API" in message
+                if attempt == 0 and transient:
+                    logger.warning("Gemini transient error, retrying once: %s", message[:160])
+                    time.sleep(1.5)
+                    continue
+                raise
         try:
             parts = data["candidates"][0]["content"]["parts"]
             answer = "".join(

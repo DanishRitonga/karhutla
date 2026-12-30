@@ -335,8 +335,8 @@ def weekly_insight_from_stats(stats: dict) -> tuple[str, str]:
                 stats=stats,
             )
             return answer, source
-        except Exception:
-            pass
+        except Exception as exc:
+            logger.warning("LLM weekly insight gagal, fallback template: %s", exc)
     return _template_weekly_insight(stats), "template"
 
 
@@ -352,6 +352,6 @@ def answer_question(question: str, cell_idx: str | None = None) -> tuple[str, st
     if config.USE_LLM_SUMMARY:
         try:
             return _call_rag_answer(question=question, stats=stats, cell=cell)
-        except Exception:
-            pass
+        except Exception as exc:
+            logger.warning("LLM ask gagal, fallback template: %s", exc)
     return _template_answer(question, stats, cell), "template"
