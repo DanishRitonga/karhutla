@@ -13,4 +13,10 @@ else
   echo "==> RAG index already exists, skipping build."
 fi
 
+if [ -n "${GEMINI_API_KEY:-}" ]; then
+  echo "==> Warming fastembed model..."
+  python -c "from rag.embeddings import LocalEmbedder; LocalEmbedder()" \
+    || echo "WARN: fastembed warmup failed; model will download on first request."
+fi
+
 exec uvicorn main:app --host 0.0.0.0 --port "${PORT:-7860}"
