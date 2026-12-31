@@ -4,7 +4,8 @@ import csv
 from dataclasses import dataclass
 from pathlib import Path
 
-from .openai_client import OpenAIClient
+from .embeddings import LocalEmbedder
+from .gemini_client import GeminiClient
 from .rag_engine import RetrievedChunk, answer_question
 
 
@@ -72,12 +73,14 @@ def _format_citations(chunks: list[RetrievedChunk]) -> str:
 
 def run_batch_questions(
     questions: list[str],
-    client: OpenAIClient,
+    client: GeminiClient,
+    embedder: LocalEmbedder,
     index_file: Path,
     top_k: int,
     generation_model: str,
     temperature: float,
     embedding_model: str,
+    thinking_level: str = "low",
 ) -> list[BatchResult]:
     results: list[BatchResult] = []
 
@@ -85,11 +88,13 @@ def run_batch_questions(
         answer, retrieved = answer_question(
             question=question,
             client=client,
+            embedder=embedder,
             index_file=index_file,
             top_k=top_k,
             generation_model=generation_model,
             temperature=temperature,
             embedding_model=embedding_model,
+            thinking_level=thinking_level,
         )
         results.append(
             BatchResult(

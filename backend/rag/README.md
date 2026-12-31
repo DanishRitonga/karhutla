@@ -1,20 +1,20 @@
-# RAG OpenAI untuk dokumen di rag/context
+# RAG Gemini untuk dokumen di rag/context
 
-Implementasi ini membuat pipeline RAG sederhana berbasis OpenAI API:
+Implementasi ini membuat pipeline RAG sederhana:
 - ekstraksi teks PDF dari `rag/context`
 - chunking teks
-- embedding ke OpenAI
+- embedding lokal via `fastembed` (`intfloat/multilingual-e5-small`)
 - retrieval top-k dengan cosine similarity
-- jawaban akhir menggunakan model chat OpenAI
+- jawaban akhir menggunakan model chat Gemini (`gemini-3-flash-preview`, thinking level `low`)
 
 ## Prasyarat
 
 - Python 3.12+
-- Environment variable `OPENAI_API_KEY` sudah diset
+- Environment variable `GEMINI_API_KEY` sudah diset (hanya untuk chat; build/retrieve index tidak butuh)
 - Paket Python:
 
 ```bash
-pip install pypdf
+pip install pypdf fastembed
 ```
 
 Untuk deploy ke Hugging Face Space via git, file PDF konteks sebaiknya lewat Git LFS.
@@ -57,8 +57,10 @@ python -m rag.main batch --input-file rag/questions.csv --output-file rag/output
 ## Opsi penting
 
 - `--index-file`: lokasi file index JSON (default: `rag/index/rag_index.json`)
-- `--embedding-model`: default `text-embedding-3-small`
-- `--generation-model`: default `gpt-4.1-mini`
+- `--embedding-model`: default `intfloat/multilingual-e5-small`
+- `--embedding-dim`: dimensi embedding (default 384)
+- `--generation-model`: default `gemini-3-flash-preview`
+- `--thinking-level`: level thinking Gemini (default `low`)
 - `--top-k`: jumlah chunk yang diambil (default 5)
 - `--rebuild`: paksa build index ulang saat `ask`
 - `batch --input-file`: proses pertanyaan massal dari `.txt`/`.csv`

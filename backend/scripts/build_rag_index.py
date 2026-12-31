@@ -11,10 +11,10 @@ baru setiap kali Space bangun dari tidur.
 
 Pakai::
 
-    export OPENAI_API_KEY=sk-...
     python scripts/build_rag_index.py
 
-Lalu::
+Embedding berjalan lokal lewat fastembed (`intfloat/multilingual-e5-small`),
+jadi tidak butuh API key. Lalu::
 
     git add rag/index/rag_index.json
     git commit -m "rag: prebuild index"
@@ -36,11 +36,6 @@ logger = logging.getLogger("build_rag_index")
 def main() -> None:
     import config
     from app.ai_summary import build_rag_index_now, _RAG_INDEX_FILE
-
-    if not config.OPENAI_API_KEY:
-        raise SystemExit(
-            "OPENAI_API_KEY belum diisi. Set dulu env var-nya, atau isi di .env"
-        )
 
     if _RAG_INDEX_FILE.exists():
         logger.warning("index sudah ada di %s -- akan ditimpa", _RAG_INDEX_FILE)
